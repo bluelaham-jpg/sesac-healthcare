@@ -1,0 +1,20 @@
+[project]
+name = "hc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "bluelaham-jpg", email = "bluelaham@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel==7.4.0",
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+hc = "hc:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
