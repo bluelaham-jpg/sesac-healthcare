@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+data/synthetic/day08_hospitals_synth_cp949.csv
+data/processed/day08_hospitals_clean.csv
+data/processed/day08_hospitals_clean.parquet
