@@ -17,3 +17,9 @@ data/processed/day08_hospitals_clean.parquet
 db/*.duckdb
 db/*.wal
 data/synthetic/day09_hospitals_synth.csv
+
+# from remote
+.hand_start
+
+# Claude Code / oh-my-claudecode runtime state
+.omc/

@@ -3,6 +3,9 @@ name = "hc"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+authors = [
+    { name = "bluelaham-jpg", email = "bluelaham@gmail.com" }
+]
 requires-python = ">=3.12"
 dependencies = [
     "duckdb==2.0.1",
