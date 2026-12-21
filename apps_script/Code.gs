@@ -10,18 +10,24 @@
  *
  * Anthropic API 키는 프로젝트 설정 > 스크립트 속성에서 읽는다.
  *   이름은 ANTHROPIC_API_KEY 를 권장(CLAUDE_API_KEY · API_KEY 도 읽음). 키는 화면으로 내보내지 않는다.
+ *
+ * AI 모델: Claude Haiku 5.5(claude-haiku-5-5) — 이 API 키로 쓸 수 있는 모델.
+ *   - effort 'high': Haiku 5.5 기본값은 medium. 표를 읽고 근거를 대는 분석 작업이라 high 로 둔다.
+ *   - 답은 JSON 스키마 구조 출력(output_config.format)으로 받는다.
+ *   - Haiku 5.5 에는 서버 쪽 대체 모델(fallbacks)이 없다. 안전 분류기가 거절하면(stop_reason 'refusal')
+ *     화면에 이유 분류와 함께 알리고, 질문을 바꿔 다시 묻게 한다.
+ *   - thinking·temperature 는 보내지 않는다(Haiku 5.5 는 적응형 사고가 기본, 샘플링 값은 400 오류).
  * 데이터 탭을 직접 고치면 대시보드와 AI 인사이트가 고친 값을 쓴다. setup() 을 다시 실행하면 원래 값으로 돌아간다.
  */
 
 const CONFIG = {
   SPREADSHEET_ID: '1KGT4uGcrefqA_ZKb42UgFwYpxqSEn5zz_X_Ug2wFWVA', // appsscripts_test
   CATALOG_SHEET: '_catalog',
-  MODEL: 'claude-opus-5-5',
-  EFFORT: 'medium',
+  MODEL: 'claude-haiku-5-5',
+  EFFORT: 'high',
   MAX_TOKENS: 16000,
   API_URL: 'https://api.anthropic.com/v1/messages',
   API_VERSION: '2026-10-21',
-  FALLBACK_BETA: 'server-side-fallback-2026-07-01',
   KEY_NAMES: ['ANTHROPIC_API_KEY', 'CLAUDE_API_KEY', 'ANTHROPIC_KEY', 'API_KEY'],
   INSIGHT_CACHE_SECONDS: 21600, // 같은 질문·같은 데이터면 6시간 동안 다시 부르지 않는다
   HOURLY_LIMIT: 40,             // 웹앱 전체에서 한 시간에 부를 수 있는 AI 호출 수(비용 보호)
@@ -102,7 +108,6 @@ function generateInsight(req) {
     insight: res.insight,
     model: res.model,
     usage: res.usage,
-    fallbackUsed: res.fallbackUsed,
     elapsedSec: Math.round((Date.now() - started) / 100) / 10,
     createdAt: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
     cached: false,
@@ -296,7 +301,6 @@ function callClaude_(context, question) {
       effort: CONFIG.EFFORT,
       format: { type: 'json_schema', schema: INSIGHT_SCHEMA },
     },
-    fallbacks: 'default', // 안전 분류기가 거절하면 서버가 대체 모델로 다시 실행
     messages: [{
       role: 'user',
       content: [
@@ -307,47 +311,40 @@ function callClaude_(context, question) {
   };
 
   const deadline = Date.now() + CONFIG.TIME_BUDGET_MS; // Apps Script 한 번 실행은 6분까지
-  let res = post_(body, true, deadline);
-  if (res.code === 400 && /fallback/i.test(res.text)) { // 대체 모델 기능을 못 쓰는 계정이면 빼고 다시
-    delete body.fallbacks;
-    res = post_(body, false, deadline);
-  }
+  const res = post_(body, deadline);
   if (res.code !== 200) throw new Error(apiError_(res));
 
   const msg = JSON.parse(res.text);
-  if (msg.stop_reason === 'refusal') {
-    throw new Error('모델이 이 요청에 답하지 않았습니다. 질문을 바꿔 다시 시도하세요.');
+  if (msg.stop_reason === 'refusal') { // Haiku 5.5 는 대체 모델이 없다 — 여기서 알리고 끝낸다
+    const cat = msg.stop_details && msg.stop_details.category;
+    throw new Error('모델이 이 요청에 답하지 않았습니다' + (cat ? '(분류: ' + cat + ')' : '') + '. 질문을 바꿔 다시 시도하세요.');
   }
   if (msg.stop_reason === 'max_tokens') {
     throw new Error('답이 길어 중간에 끊겼습니다. 질문 범위를 좁혀 다시 시도하세요.');
   }
-  const content = msg.content || [];
-  let lastFallback = -1;
-  content.forEach(function (b, i) { if (b.type === 'fallback') lastFallback = i; });
-  const text = content.slice(lastFallback + 1) // 대체 모델이 이어 쓴 경우 그 뒤의 글만 답이다
+  const text = (msg.content || []) // 응답이 thinking 블록으로 시작할 수 있어 type 으로 고른다
     .filter(function (b) { return b.type === 'text'; })
     .map(function (b) { return b.text; })
     .join('');
+  if (!text.trim()) throw new Error('AI 가 빈 답을 보냈습니다. 다시 시도하세요.');
   let insight;
   try {
     insight = JSON.parse(text);
   } catch (e) {
     throw new Error('AI 응답을 읽지 못했습니다(형식 오류). 다시 시도하세요.');
   }
-  const fallbackUsed = lastFallback >= 0;
-  return { insight: insight, model: msg.model, usage: msg.usage || {}, fallbackUsed: fallbackUsed };
+  return { insight: insight, model: msg.model, usage: msg.usage || {} };
 }
 
 /**
  * POST. 빨리 돌아오는 거절(429·503·529)만 retry-after 를 지키며 두 번까지 다시 시도한다.
  * 오래 걸린 뒤의 500·504 는 다시 보내지 않는다(출력 비용을 두 번 내지 않게). 남은 시간이 모자라면 멈춘다.
  */
-function post_(body, withFallbackBeta, deadline) {
+function post_(body, deadline) {
   const headers = {
     'x-api-key': getApiKey_(),
     'anthropic-version': CONFIG.API_VERSION,
   };
-  if (withFallbackBeta) headers['anthropic-beta'] = CONFIG.FALLBACK_BETA;
   const params = {
     method: 'post',
     contentType: 'application/json',
