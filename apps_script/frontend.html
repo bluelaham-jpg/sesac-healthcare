@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --surface-1: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-3: #eef2f8;
+  --border: #e3e8f0;
+  --text-primary: #191919;
+  --text-secondary: #5c6470;
+  --text-tertiary: #8a929e;
+  --accent: #2370cd;
+  --accent-soft: #e6f0fc;
+  --accent-ink: #1757ac;
+  --grid: #edf0f5;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --div-pos: #ec4647;
+  --div-neg: #257de0;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .05);
+  --radius: 16px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface-1: #191919;
+  --surface-2: #1f2023;
+  --surface-3: #26282c;
+  --border: #2e3136;
+  --text-primary: #efefef;
+  --text-secondary: #a7adb7;
+  --text-tertiary: #7b828d;
+  --accent: #519ced;
+  --accent-soft: #1b2a3f;
+  --accent-ink: #84b9f3;
+  --grid: #2a2c31;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --div-pos: #eb6263;
+  --div-neg: #338ced;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+button, select, textarea, input { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+/* ── layout ── */
+.app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--surface-1); border-right: 1px solid var(--border);
+  padding: 22px 16px; display: flex; flex-direction: column; gap: 18px;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--series-1), var(--series-3)); color: #fff; font-weight: 800; font-size: 15px;
+}
+.brand-name { font-weight: 750; font-size: 15px; line-height: 1.2; }
+.brand-sub { font-size: 11.5px; color: var(--text-tertiary); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { font-size: 11px; font-weight: 650; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .06em; padding: 10px 10px 4px; }
+.nav a {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px; color: var(--text-secondary); font-weight: 520;
+}
+.nav a:hover { background: var(--surface-3); color: var(--text-primary); text-decoration: none; }
+.nav a.active { background: var(--accent-soft); color: var(--accent-ink); }
+.nav .count { font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.status-row { display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-tertiary); flex: none; }
+.dot.ok { background: var(--good); }
+.dot.bad { background: var(--critical); }
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); cursor: pointer;
+}
+.theme-toggle:hover { background: var(--surface-3); }
+
+.main { padding: 28px clamp(16px, 3vw, 40px) 64px; max-width: 1360px; width: 100%; }
+
+/* ── hero ── */
+.hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.hero h1 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); font-weight: 780; letter-spacing: -0.02em; }
+.hero p { margin: 6px 0 0; color: var(--text-secondary); max-width: 720px; }
+.hero-meta { font-size: 12.5px; color: var(--text-tertiary); text-align: right; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.kpi {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; min-height: 112px;
+}
+.kpi-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 560; }
+.kpi-value { font-size: 28px; font-weight: 780; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi-value small { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-left: 2px; }
+.kpi-note { font-size: 12px; color: var(--text-tertiary); }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-weight: 650; font-size: 12.5px; }
+.delta.up { color: var(--div-pos); }
+.delta.down { color: var(--div-neg); }
+
+/* ── ask panel ── */
+.ask {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-1) 65%);
+  border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 30px;
+}
+.ask-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ask-head h2 { margin: 0; font-size: 17px; font-weight: 720; }
+.spark {
+  width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  background: var(--accent); color: #fff;
+}
+.ask-box { display: flex; gap: 10px; align-items: stretch; }
+.ask-box textarea {
+  flex: 1; resize: vertical; min-height: 52px; max-height: 200px; padding: 13px 14px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); line-height: 1.5;
+}
+.ask-box textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip {
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+  border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap;
+  border: 1px solid var(--border); background: var(--surface-1); border-radius: 10px;
+  padding: 8px 13px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.btn:hover { background: var(--surface-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.lg { padding: 0 20px; border-radius: 12px; font-size: 14px; }
+
+/* ── sections & cards ── */
+.section { margin-bottom: 34px; scroll-margin-top: 16px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+.section-head h2 { margin: 0; font-size: 19px; font-weight: 740; letter-spacing: -0.01em; }
+.section-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 16px; }
+@media (max-width: 1180px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0;
+}
+.card-head { padding: 16px 18px 0; display: flex; flex-direction: column; gap: 8px; }
+.card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.card-title h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+.card-desc { margin: 0; color: var(--text-secondary); font-size: 12.5px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge {
+  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+  background: var(--surface-3); color: var(--text-secondary); white-space: nowrap;
+}
+.badge.real { background: var(--accent-soft); color: var(--accent-ink); }
+.caveats { display: flex; flex-wrap: wrap; gap: 6px; }
+.caveat {
+  font-size: 11.5px; color: var(--text-secondary); border: 1px dashed var(--border);
+  border-radius: 6px; padding: 2px 7px; display: inline-flex; gap: 4px; align-items: center;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls label { font-size: 12px; color: var(--text-tertiary); display: flex; align-items: center; gap: 6px; }
+select {
+  padding: 6px 28px 6px 10px; border-radius: 9px; border: 1px solid var(--border); background-color: var(--surface-2);
+  appearance: none; font-size: 12.5px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%), linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.chart-wrap { position: relative; padding: 10px 14px 4px; height: 330px; }
+.chart-wrap.tall { height: 540px; }
+.chart-note { padding: 0 18px; font-size: 12.5px; color: var(--text-secondary); min-height: 18px; }
+.chart-note b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.card-foot { display: flex; gap: 8px; padding: 12px 18px 16px; margin-top: auto; flex-wrap: wrap; }
+.card-foot .spacer { flex: 1; }
+
+/* compare tiles (no chart) */
+.compare { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 12px 18px 6px; }
+.cmp { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.cmp-label { font-size: 12px; color: var(--text-secondary); }
+.cmp-vals { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.cmp-before { color: var(--text-tertiary); text-decoration: line-through; font-size: 12.5px; }
+.cmp-after { font-weight: 750; font-size: 18px; }
+
+/* table */
+.table-wrap { margin: 4px 18px 8px; max-height: 340px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; display: none; }
+.table-wrap.open { display: block; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-2); font-weight: 650; color: var(--text-secondary); z-index: 1; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: none; }
+
+/* insight */
+.insight { margin: 4px 18px 6px; display: none; }
+.insight.open { display: block; }
+.ins-card {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 14px; padding: 16px;
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface-1) 140px);
+}
+.ins-kicker { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent-ink); font-weight: 650; margin-bottom: 6px; }
+.ins-headline { font-size: 16.5px; font-weight: 750; margin: 0 0 6px; letter-spacing: -0.01em; line-height: 1.4; }
+.ins-summary { margin: 0 0 12px; color: var(--text-secondary); }
+.ins-h { font-size: 12px; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 8px; }
+.findings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: f; }
+.finding { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.finding::before {
+  counter-increment: f; content: counter(f); width: 24px; height: 24px; border-radius: 8px;
+  background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+}
+.finding h4 { margin: 1px 0 2px; font-size: 14px; font-weight: 700; }
+.finding p { margin: 0 0 4px; color: var(--text-secondary); }
+.evidence {
+  font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 8px; color: var(--text-primary); font-variant-numeric: tabular-nums; display: inline-block;
+}
+.ds-tag { font-size: 11px; color: var(--text-tertiary); margin-left: 6px; }
+.cautions { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cautions li { display: flex; gap: 8px; color: var(--text-secondary); }
+.cautions li::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--warning); color: #191919; display: grid; place-items: center; font-weight: 800; font-size: 11px; margin-top: 2px; }
+.nextq { display: flex; flex-wrap: wrap; gap: 8px; }
+.ins-meta { margin-top: 14px; font-size: 11.5px; color: var(--text-tertiary); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.ins-error { border: 1px solid color-mix(in srgb, var(--critical) 45%, var(--border)); background: color-mix(in srgb, var(--critical) 8%, var(--surface-1)); border-radius: 12px; padding: 12px 14px; color: var(--text-primary); }
+.loading { border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: var(--surface-2); }
+.loading-top { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-weight: 600; margin-bottom: 12px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sk { height: 12px; border-radius: 6px; margin: 8px 0; background: linear-gradient(90deg, var(--surface-3), var(--surface-1), var(--surface-3)); background-size: 200% 100%; animation: sh 1.4s ease infinite; }
+@keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.notice {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+}
+.notice h2 { margin: 0 0 6px; font-size: 18px; }
+.notice code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; background: var(--surface-3); padding: 1px 6px; border-radius: 6px; }
+.boot { display: grid; place-items: center; min-height: 60vh; color: var(--text-secondary); gap: 12px; }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; background: var(--text-primary); color: var(--bg); padding: 10px 14px;
+  border-radius: 12px; font-size: 13px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px);
+  transition: all .2s; pointer-events: none; z-index: 10; max-width: 360px;
+}
+.toast.show { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 14px; }
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .nav-label, .nav .count { display: none; }
+  .sidebar-foot { margin: 0; flex-direction: row; align-items: center; }
+  .grid { grid-template-columns: 1fr; }
+  .ask-box { flex-direction: column; }
+  .btn.lg { padding: 12px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="탐색">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <div class="brand-name">SeSAC Healthcare</div>
+        <div class="brand-sub">데이터 인사이트 대시보드</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="status-row"><span class="dot" id="keyDot"></span><span id="keyText">연결 확인 중…</span></div>
+      <div class="status-row"><span class="dot ok"></span><a id="sheetLink" href="#" target="_blank" rel="noopener">appsscripts_test 시트 열기</a></div>
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="화면 테마 바꾸기">
+        <span id="themeIcon">◐</span><span id="themeText">다크 모드</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="boot" id="boot"><div class="spinner" aria-hidden="true"></div><div>스프레드시트에서 실습 데이터를 불러오는 중…</div></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ───────── 서버 호출 ───────── */
+function run(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    if (typeof google === 'undefined' || !google.script) {
+      reject(new Error('Apps Script 웹앱 안에서만 데이터를 불러올 수 있습니다.'));
+      return;
+    }
+    const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    r[fn].apply(r, args);
+  });
+}
+
+/* ───────── 상태 ───────── */
+// 웹앱은 샌드박스 iframe 안에서 돈다 — 브라우저가 저장소를 막아도 앱은 멈추지 않게 한다.
+const store = {
+  get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 저장 못 해도 이번 화면에는 적용됨 */ } },
+};
+const S = {
+  status: null,
+  data: null,
+  byId: {},
+  charts: {},
+  ctrl: {},
+  theme: store.get('hc-theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+};
+const GROUPS = [
+  { key: '감염병 감시', id: 'sec-infect', desc: '질병관리청 감염병포털 · 잠정통계 (Day16)' },
+  { key: '의료자원', id: 'sec-resource', desc: '건강보험심사평가원 전국 병의원 및 약국 현황 2026.9. (Day12)' },
+  { key: '환경', id: 'sec-env', desc: '서울 열린데이터광장 실시간 API (Day11)' },
+];
+
+/* ───────── 유틸 ───────── */
+const $ = function (s, el) { return (el || document).querySelector(s); };
+const byId = function (id) { return document.getElementById(id); };
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmt(n, d) {
+  if (n === null || n === undefined || n === '' || isNaN(n)) return '–';
+  return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 2 : d });
+}
+function pct(a, b) { return b ? (a - b) / b * 100 : null; }
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function col(ds, name) { return ds.columns.indexOf(name); }
+function rowsWhere(ds, fn) {
+  return ds.rows.filter(function (r) { const o = {}; ds.columns.forEach(function (c, i) { o[c] = r[i]; }); return fn(o); });
+}
+function objects(ds) {
+  return ds.rows.map(function (r) { const o = {}; ds.columns.forEach(function (c, i) { o[c] = r[i]; }); return o; });
+}
+function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+function deltaHtml(p, d) {
+  if (p === null || !isFinite(p)) return '';
+  const up = p >= 0;
+  return '<span class="delta ' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + fmt(Math.abs(p), d == null ? 1 : d) + '%</span>';
+}
+
+/* ───────── 테마 ───────── */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', S.theme);
+  $('#themeText').textContent = S.theme === 'dark' ? '라이트 모드' : '다크 모드';
+  $('#themeIcon').textContent = S.theme === 'dark' ? '☀' : '◐';
+}
+function chartDefaults() {
+  if (!window.Chart) return;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = cssVar('--text-secondary');
+  Chart.defaults.borderColor = cssVar('--grid');
+  Chart.defaults.plugins.tooltip.backgroundColor = S.theme === 'dark' ? '#2b2d31' : '#191919';
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 10;
+  Chart.defaults.plugins.tooltip.titleFont = { weight: '700' };
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.boxWidth = 8;
+  Chart.defaults.plugins.legend.labels.boxHeight = 8;
+  Chart.defaults.maintainAspectRatio = false;
+}
+
+/* ───────── 차트 공통 옵션 ───────── */
+function lineOpts(yTitle) {
+  return {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'top', align: 'end' },
+      tooltip: { filter: function (c) { return c.parsed.y !== null && c.parsed.y !== undefined; },
+        callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + fmt(c.parsed.y, 1); } } },
+    },
+    elements: { line: { borderWidth: 2, tension: .25 }, point: { radius: 0, hoverRadius: 5, hitRadius: 12 } },
+    scales: {
+      x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 12 } },
+      y: { beginAtZero: true, grid: { color: cssVar('--grid') }, border: { display: false },
+        title: { display: !!yTitle, text: yTitle }, ticks: { callback: function (v) { return fmt(v, 1); } } },
+    },
+  };
+}
+function barOpts(horizontal, title, opts) {
+  opts = opts || {};
+  const valueAxis = horizontal ? 'x' : 'y';
+  const catAxis = horizontal ? 'y' : 'x';
+  const o = {
+    responsive: true,
+    indexAxis: horizontal ? 'y' : 'x',
+    interaction: { mode: 'index', intersect: false, axis: horizontal ? 'y' : 'x' },
+    plugins: {
+      legend: { display: !!opts.legend, position: 'top', align: 'end' },
+      tooltip: { callbacks: { label: opts.label || function (c) { return ' ' + (c.dataset.label ? c.dataset.label + ': ' : '') + fmt(c.parsed[valueAxis], 2); } } },
+    },
+    scales: {},
+  };
+  o.scales[valueAxis] = { beginAtZero: true, grid: { color: cssVar('--grid') }, border: { display: false },
+    title: { display: !!title, text: title }, ticks: { callback: function (v) { return fmt(v, 1); } } };
+  o.scales[catAxis] = { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11.5 } } };
+  return o;
+}
+function bar(label, data, color, extra) {
+  return Object.assign({ label: label, data: data, backgroundColor: color, borderRadius: 4, borderSkipped: false,
+    maxBarThickness: 22, categoryPercentage: .78, barPercentage: .9 }, extra || {});
+}
+
+/* ───────── 데이터셋별 시각화 ───────── */
+const VIEWS = {
+  d16_monthly: {
+    controls: function (ds) {
+      const o = objects(ds).filter(function (r) { return r['연도'] === 2026; })
+        .sort(function (a, b) { return b['계'] - a['계']; });
+      return [{ key: 'disease', label: '감염병', options: uniq(o.map(function (r) { return r['병명']; })), value: '수두' }];
+    },
+    build: function (ds, st) {
+      const months = []; for (let i = 1; i <= 12; i++) months.push(i + '월');
+      const get = function (y) { return objects(ds).filter(function (r) { return r['연도'] === y && r['병명'] === st.disease; })[0]; };
+      const a = get(2025) || {}, b = get(2026) || {};
+      const va = months.map(function (m) { return a[m]; });
+      const vb = months.map(function (m, i) { return i < 11 ? b[m] : null; });
+      const vdec = months.map(function (m, i) { return i >= 10 ? b[m] : null; });
+      const sa = va.slice(0, 11).reduce(function (s, v) { return s + (v || 0); }, 0);
+      const sb = months.slice(0, 11).reduce(function (s, m) { return s + (b[m] || 0); }, 0);
+      return {
+        note: '1~11월 합계 <b>' + fmt(sa, 0) + '</b> → <b>' + fmt(sb, 0) + '</b> ' + deltaHtml(pct(sb, sa)) +
+          ' · 2026년 12월(<b>' + fmt(b['12월'], 0) + '</b>)은 17일까지만 집계',
+        config: {
+          type: 'line',
+          data: { labels: months, datasets: [
+            { label: '2025', data: va, borderColor: cssVar('--series-1'), backgroundColor: cssVar('--series-1') },
+            { label: '2026', data: vb, borderColor: cssVar('--series-2'), backgroundColor: cssVar('--series-2') },
+            { label: '2026 12월(덜 참)', data: vdec, borderColor: cssVar('--series-2'), backgroundColor: cssVar('--surface-1'),
+              borderDash: [5, 4], pointRadius: function (c) { return c.dataIndex === 11 ? 5 : 0; }, pointBorderWidth: 2 },
+          ] },
+          options: lineOpts('신고 건수'),
+        },
+      };
+    },
+  },
+
+  d16_ili: {
+    build: function (ds) {
+      const seasons = uniq(ds.rows.map(function (r) { return r[0]; }));
+      const weeks = []; for (let i = 1; i <= 52; i++) weeks.push(i);
+      const colors = ['--series-1', '--series-3', '--series-2'];
+      const o = objects(ds);
+      let last = null;
+      const sets = seasons.map(function (s, k) {
+        const vals = weeks.map(function (w) {
+          const r = o.filter(function (x) { return x['절기'] === s && x['절기주차'] === w; })[0];
+          return r ? r['의사환자분율'] : null;
+        });
+        if (k === seasons.length - 1) {
+          for (let i = vals.length - 1; i >= 0; i--) if (vals[i] !== null) { last = { w: i + 1, v: vals[i] }; break; }
+        }
+        return { label: s + '절기', data: vals, borderColor: cssVar(colors[k % 3]), backgroundColor: cssVar(colors[k % 3]),
+          borderWidth: k === seasons.length - 1 ? 2.5 : 2 };
+      });
+      let note = '';
+      if (last) {
+        const prev = o.filter(function (x) { return x['절기'] === seasons[seasons.length - 2] && x['절기주차'] === last.w; })[0];
+        note = '최근 값 <b>' + last.w + '주차 ' + fmt(last.v, 1) + '</b> (외래 1,000명당) · 지난 절기 같은 주 <b>' +
+          fmt(prev ? prev['의사환자분율'] : null, 1) + '</b> · ' + (last.w + 1) + '주차부터 집계 중';
+      }
+      return { note: note, config: { type: 'line', data: { labels: weeks.map(function (w) { return w + '주'; }), datasets: sets },
+        options: lineOpts('의사환자 분율') } };
+    },
+  },
+
+  d16_region: {
+    tall: true,
+    controls: function (ds) {
+      return [
+        { key: 'disease', label: '감염병', options: uniq(objects(ds).map(function (r) { return r['병명']; })), value: '수두' },
+        { key: 'metric', label: '지표', options: ['발생률_10만명당', '건수'], value: '발생률_10만명당' },
+      ];
+    },
+    build: function (ds, st) {
+      const o = objects(ds).filter(function (r) { return r['연도'] === 2025 && r['병명'] === st.disease; });
+      const nat = o.filter(function (r) { return r['지역'] === '전국'; })[0] || {};
+      const rows = o.filter(function (r) { return r['지역'] !== '전국' && r['지역'] !== '전남광주'; })
+        .sort(function (a, b) { return (b[st.metric] || 0) - (a[st.metric] || 0); });
+      const rateRank = o.filter(function (r) { return r['지역'] !== '전국' && r['지역'] !== '전남광주'; })
+        .slice().sort(function (a, b) { return b['발생률_10만명당'] - a['발생률_10만명당']; });
+      const cntRank = rateRank.slice().sort(function (a, b) { return b['건수'] - a['건수']; });
+      return {
+        note: '2025 전국 <b>' + fmt(nat['건수'], 0) + '건 · 10만 명당 ' + fmt(nat['발생률_10만명당'], 2) + '</b> · 건수 1위 <b>' +
+          esc(cntRank[0] && cntRank[0]['지역']) + '</b> vs 발생률 1위 <b>' + esc(rateRank[0] && rateRank[0]['지역']) + '</b>',
+        config: { type: 'bar',
+          data: { labels: rows.map(function (r) { return r['지역']; }),
+            datasets: [bar(st.metric === '건수' ? '건수' : '10만 명당', rows.map(function (r) { return r[st.metric]; }), cssVar('--series-1'))] },
+          options: barOpts(true, st.metric === '건수' ? '신고 건수(2025)' : '인구 10만 명당 발생률(2025)') },
+      };
+    },
+  },
+
+  d16_yoy: {
+    tall: true,
+    build: function (ds) {
+      const o = objects(ds).sort(function (a, b) { return b['증감률(%)'] - a['증감률(%)']; });
+      const up = o.filter(function (r) { return r['증감률(%)'] > 0; }).length;
+      const down = o.filter(function (r) { return r['증감률(%)'] < 0; }).length;
+      return {
+        note: '증가 <b>' + up + '</b>종 · 감소 <b>' + down + '</b>종 (2025 vs 2026, 1~11월끼리)',
+        config: { type: 'bar',
+          data: { labels: o.map(function (r) { return r['감염병']; }),
+            datasets: [bar('증감률(%)', o.map(function (r) { return r['증감률(%)']; }),
+              o.map(function (r) { return r['증감률(%)'] >= 0 ? cssVar('--div-pos') : cssVar('--div-neg'); }))] },
+          options: barOpts(true, '증감률(%)', { label: function (c) {
+            const r = o[c.dataIndex];
+            return ' ' + fmt(r['증감률(%)'], 1) + '%  (' + fmt(r['2025'], 0) + ' → ' + fmt(r['2026'], 0) + ')';
+          } }) },
+      };
+    },
+  },
+
+  d12_gu: {
+    tall: true,
+    controls: function (ds) {
+      return [{ key: 'metric', label: '지표', options: ds.columns.filter(function (c, i) {
+        return ds.types[i] === 'number' && c !== '위도' && c !== '경도';
+      }), value: '기관수' }];
+    },
+    build: function (ds, st) {
+      const o = objects(ds).sort(function (a, b) { return b[st.metric] - a[st.metric]; });
+      const total = o.reduce(function (s, r) { return s + (r[st.metric] || 0); }, 0);
+      return {
+        note: '서울 합계 <b>' + fmt(total, 0) + '</b> · 1위 <b>' + esc(o[0]['구']) + ' ' + fmt(o[0][st.metric], 0) +
+          '</b> · 최하위 <b>' + esc(o[o.length - 1]['구']) + ' ' + fmt(o[o.length - 1][st.metric], 0) + '</b> (인구 보정 전)',
+        config: { type: 'bar', data: { labels: o.map(function (r) { return r['구']; }),
+          datasets: [bar(st.metric, o.map(function (r) { return r[st.metric]; }), cssVar('--series-1'))] },
+          options: barOpts(true, st.metric) },
+      };
+    },
+  },
+
+  d12_open: {
+    controls: function (ds) {
+      const ys = objects(ds).map(function (r) { return r['개설연도']; }).filter(function (y) { return y !== null; });
+      const min = Math.min.apply(null, ys);
+      const opts = [String(min)];
+      [2010, 2015, 2020].forEach(function (y) { if (y > min) opts.push(String(y)); });
+      return [{ key: 'from', label: '시작 연도', options: opts, value: String(min) }];
+    },
+    build: function (ds, st) {
+      const o = objects(ds).filter(function (r) { return r['개설연도'] >= Number(st.from); });
+      const years = uniq(o.map(function (r) { return r['개설연도']; })).sort(function (a, b) { return a - b; });
+      const tot = {};
+      o.forEach(function (r) { tot[r['종별']] = (tot[r['종별']] || 0) + r['개설수']; });
+      const top = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; }).slice(0, 4);
+      const colors = ['--series-1', '--series-2', '--series-3', '--series-4'];
+      return {
+        note: st.from + '년 이후 개설(현존) 상위 4종 · <b>' + top.map(function (k) { return esc(k) + ' ' + fmt(tot[k], 0); }).join(' · ') +
+          '</b> · 폐업 기관은 빠져 있음',
+        config: { type: 'line', data: { labels: years, datasets: top.map(function (k, i) {
+          return { label: k, data: years.map(function (y) {
+            const r = o.filter(function (x) { return x['개설연도'] === y && x['종별'] === k; })[0]; return r ? r['개설수'] : 0;
+          }), borderColor: cssVar(colors[i]), backgroundColor: cssVar(colors[i]) };
+        }) }, options: lineOpts('개설 수') },
+      };
+    },
+  },
+
+  d11_air: {
+    tall: true,
+    controls: function (ds) {
+      const times = uniq(objects(ds).map(function (r) { return r['측정시각']; })).sort();
+      return [
+        { key: 'time', label: '측정시각', options: times, value: times[times.length - 1] },
+        { key: 'metric', label: '지표', options: ['통합지수', 'PM10', 'PM25'], value: '통합지수' },
+      ];
+    },
+    build: function (ds, st) {
+      const at = objects(ds).filter(function (r) { return r['측정시각'] === st.time; });
+      const o = at.filter(function (r) { return r[st.metric] !== null; })
+        .sort(function (a, b) { return b[st.metric] - a[st.metric]; });
+      const missing = at.filter(function (r) { return r[st.metric] === null; }).map(function (r) { return r['구']; });
+      const gradeColor = { '좋음': '--good', '보통': '--series-1', '나쁨': '--serious', '매우나쁨': '--critical' };
+      const counts = {};
+      o.forEach(function (r) { counts[r['등급']] = (counts[r['등급']] || 0) + 1; });
+      return {
+        note: '등급 분포 ' + Object.keys(counts).map(function (k) { return '<b>' + esc(k) + ' ' + counts[k] + '</b>개 구'; }).join(' · ') +
+          (missing.length ? ' · 측정값 없음 <b>' + missing.map(esc).join(', ') + '</b>' : '') + ' · 막대 색은 등급',
+        config: { type: 'bar', data: { labels: o.map(function (r) { return r['구']; }),
+          datasets: [bar(st.metric, o.map(function (r) { return r[st.metric]; }),
+            o.map(function (r) { return cssVar(gradeColor[r['등급']] || '--text-tertiary'); }))] },
+          options: barOpts(true, st.metric + (st.metric === '통합지수' ? ' (낮을수록 좋음)' : ' (㎍/㎥)'), { label: function (c) {
+            const r = o[c.dataIndex]; return ' ' + st.metric + ' ' + fmt(r[st.metric], 1) + ' · 등급 ' + r['등급'] + ' · ' + r['권역'];
+          } }) },
+      };
+    },
+  },
+};
+
+/* ───────── KPI ───────── */
+function kpis() {
+  const out = [];
+  const m = S.byId.d16_monthly;
+  if (m) {
+    const o = objects(m);
+    const sum = function (y, name) {
+      const r = o.filter(function (x) { return x['연도'] === y && x['병명'] === name; })[0];
+      if (!r) return null; let s = 0; for (let i = 1; i <= 11; i++) s += r[i + '월'] || 0; return s;
+    };
+    const a = sum(2025, '수두'), b = sum(2026, '수두');
+    if (a !== null && b !== null) out.push({ label: '수두 신고 (2026 1~11월)', value: fmt(b, 0), unit: '건', delta: pct(b, a), note: '2025 같은 기간 ' + fmt(a, 0) + '건' });
+  }
+  const ili = S.byId.d16_ili;
+  if (ili) {
+    const o = objects(ili);
+    const seasons = uniq(o.map(function (r) { return r['절기']; }));
+    const cur = o.filter(function (r) { return r['절기'] === seasons[seasons.length - 1] && r['의사환자분율'] !== null; });
+    const last = cur[cur.length - 1];
+    if (last) {
+      const prev = o.filter(function (r) { return r['절기'] === seasons[seasons.length - 2] && r['절기주차'] === last['절기주차']; })[0];
+      out.push({ label: '인플루엔자 의사환자 분율', value: fmt(last['의사환자분율'], 1), unit: '/1,000명',
+        delta: prev ? pct(last['의사환자분율'], prev['의사환자분율']) : null, note: last['절기'] + '절기 ' + last['절기주차'] + '주차 · 지난 절기 같은 주 대비' });
+    }
+  }
+  const gu = S.byId.d12_gu;
+  if (gu) {
+    const o = objects(gu);
+    const s = function (k) { return o.reduce(function (t, r) { return t + (r[k] || 0); }, 0); };
+    out.push({ label: '서울 일요일 진료 기관', value: fmt(s('일요일진료'), 0), unit: '곳', note: '전체 ' + fmt(s('기관수'), 0) + '곳 중 · 2026.9. 심평원' });
+  }
+  const total = S.data.datasets.reduce(function (s, d) { return s + d.rows.length; }, 0);
+  out.push({ label: '연결된 데이터', value: String(S.data.datasets.length), unit: '개 표', note: fmt(total, 0) + '행 · 모두 공개 통계(감염병포털·심평원·서울시)' });
+  return out;
+}
+
+/* ───────── 렌더 ───────── */
+function renderAll() {
+  const ds = S.data.datasets;
+  const nav = ['<div class="nav-label">대시보드</div>', '<a href="#top" data-sec="top"><span>개요 · AI 질문</span></a>',
+    '<div class="nav-label">분야</div>'];
+  GROUPS.forEach(function (g) {
+    const n = ds.filter(function (d) { return d.group === g.key; }).length;
+    if (n) nav.push('<a href="#' + g.id + '" data-sec="' + g.id + '"><span>' + esc(g.key) + '</span><span class="count">' + n + '</span></a>');
+  });
+  $('#nav').innerHTML = nav.join('');
+
+  const k = kpis();
+  let html = '<div id="top"><section class="hero"><div><h1>실습 데이터 인사이트</h1>' +
+    '<p>SeSAC 헬스케어 과정에서 만든 감염병·의료자원·환경 공개 통계 결과표를 한곳에 모았습니다. 차트를 보고, 궁금한 점은 Claude에게 물어보세요 — 표의 숫자를 근거로 답합니다.</p></div>' +
+    '<div class="hero-meta">데이터 불러온 시각 ' + esc(S.data.loadedAt) + '<br>출처: appsscripts_test 스프레드시트</div></section>';
+  html += '<section class="kpis" aria-label="핵심 지표">' + k.map(function (x) {
+    return '<div class="kpi"><div class="kpi-label">' + esc(x.label) + '</div><div class="kpi-value">' + esc(x.value) +
+      '<small>' + esc(x.unit || '') + '</small></div><div class="kpi-note">' + (x.delta != null ? deltaHtml(x.delta) + ' ' : '') + esc(x.note || '') + '</div></div>';
+  }).join('') + '</section>';
+
+  html += '<section class="ask" aria-labelledby="askTitle"><div class="ask-head"><div class="spark" aria-hidden="true">✦</div>' +
+    '<h2 id="askTitle">전체 데이터에 질문하기</h2></div>' +
+    '<div class="ask-box"><textarea id="askInput" rows="2" maxlength="500" placeholder="예) 2026년에 늘어난 감염병과 지역 대응에서 먼저 볼 점은?"></textarea>' +
+    '<button class="btn primary lg" id="askBtn" type="button">✦ 인사이트 생성</button></div>' +
+    '<div class="chips" id="askChips">' + [
+      '전체 데이터에서 보건소가 이번 주 먼저 챙길 것 3가지는?',
+      '2026년 감염병 추세를 덜 찬 기간을 빼고 요약해 줘',
+      '서울 의료자원의 지역 격차를 해석할 때 주의할 점은?',
+      '대기질이 나쁜 구와 의료자원이 적은 구가 겹치는지 볼 수 있을까?',
+    ].map(function (q) { return '<button class="chip" type="button">' + esc(q) + '</button>'; }).join('') + '</div>' +
+    '<div class="insight" id="ins-all" aria-live="polite"></div></section></div>';
+
+  GROUPS.forEach(function (g) {
+    const list = ds.filter(function (d) { return d.group === g.key; });
+    if (!list.length) return;
+    html += '<section class="section" id="' + g.id + '"><div class="section-head"><div><h2>' + esc(g.key) + '</h2><p>' + esc(g.desc) + '</p></div></div>' +
+      '<div class="grid">' + list.map(cardHtml).join('') + '</div></section>';
+  });
+  const other = ds.filter(function (d) { return !GROUPS.some(function (g) { return g.key === d.group; }); });
+  if (other.length) html += '<section class="section" id="sec-other"><div class="section-head"><h2>기타</h2></div><div class="grid">' + other.map(cardHtml).join('') + '</div></section>';
+
+  $('#main').innerHTML = html;
+  bindMain();
+  ds.forEach(drawCard);
+  observeNav();
+}
+
+function cardHtml(d) {
+  const v = VIEWS[d.id] || {};
+  const controls = v.controls ? v.controls(d) : [];
+  S.ctrl[d.id] = S.ctrl[d.id] || {};
+  controls.forEach(function (c) { if (!(c.key in S.ctrl[d.id])) S.ctrl[d.id][c.key] = c.value; });
+  const ctrlHtml = controls.map(function (c) {
+    return '<label>' + esc(c.label) + '<select data-ds="' + esc(d.id) + '" data-key="' + esc(c.key) + '">' + c.options.map(function (o) {
+      return '<option' + (String(o) === String(S.ctrl[d.id][c.key]) ? ' selected' : '') + '>' + esc(o) + '</option>';
+    }).join('') + '</select></label>';
+  }).join('');
+  const body = v.custom ? '<div id="custom-' + esc(d.id) + '"></div>'
+    : (v.build ? '<div class="chart-wrap' + (v.tall ? ' tall' : '') + '"><canvas id="cv-' + esc(d.id) + '" role="img" aria-label="' + esc(d.title) + ' 차트"></canvas></div>' : '');
+  const id = esc(d.id);
+  return '<article class="card" id="card-' + id + '">' +
+    '<div class="card-head"><div class="card-title"><h3>' + esc(d.title) + '</h3></div>' +
+    '<div class="badges"><span class="badge real">' + esc(d.origin) + '</span>' +
+    '<span class="badge">' + esc(d.day) + '</span><span class="badge">' + esc(d.period) + '</span><span class="badge">' + fmt(d.rows.length, 0) + '행</span></div>' +
+    '<p class="card-desc">' + esc(d.description) + ' <span class="ds-tag">출처: ' + esc(d.source) + '</span></p>' +
+    '<div class="caveats">' + d.caveats.map(function (c) { return '<span class="caveat">⚑ ' + esc(c) + '</span>'; }).join('') + '</div>' +
+    (ctrlHtml ? '<div class="controls">' + ctrlHtml + '</div>' : '') + '</div>' +
+    body + '<div class="chart-note" id="note-' + id + '"></div>' +
+    '<div class="table-wrap" id="tbl-' + id + '"></div>' +
+    '<div class="insight" id="ins-' + id + '" aria-live="polite"></div>' +
+    '<div class="card-foot"><button class="btn" type="button" data-table="' + id + '" aria-expanded="false">표 보기</button>' +
+    '<span class="spacer"></span><button class="btn primary" type="button" data-insight="' + id + '">✦ AI 인사이트</button></div></article>';
+}
+
+function drawCard(d) {
+  const v = VIEWS[d.id] || {};
+  const note = byId('note-' + d.id);
+  try {
+    if (v.custom) {
+      byId('custom-' + d.id).innerHTML = v.custom(d);
+      note.innerHTML = v.note ? v.note(d) : '';
+      return;
+    }
+    if (!v.build) { toggleTable(d.id, true); return; }
+    const out = v.build(d, S.ctrl[d.id] || {});
+    note.innerHTML = out.note || '';
+    if (S.charts[d.id]) S.charts[d.id].destroy();
+    if (!window.Chart) { note.innerHTML += ' · 차트 라이브러리를 불러오지 못해 표로 보여 줍니다.'; toggleTable(d.id, true); return; }
+    S.charts[d.id] = new Chart(byId('cv-' + d.id), out.config);
+  } catch (e) {
+    note.textContent = '이 표를 그리지 못했습니다(' + e.message + '). 열 이름이 바뀌었는지 확인하세요 — 표 보기로 원자료를 볼 수 있습니다.';
+  }
+}
+
+const PLAIN_COLS = /연도|주차|분기/; // 천 단위 쉼표를 찍지 않는 숫자 열
+function tableHtml(d) {
+  return '<table><thead><tr>' + d.columns.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    d.rows.map(function (r) {
+      return '<tr>' + r.map(function (v, i) {
+        if (d.types[i] !== 'number') return '<td>' + esc(v == null ? '' : v) + '</td>';
+        return '<td class="num">' + (PLAIN_COLS.test(d.columns[i]) ? esc(v == null ? '' : v) : fmt(v, 4)) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+}
+function toggleTable(id, force) {
+  const el = byId('tbl-' + id);
+  const open = force === undefined ? !el.classList.contains('open') : force;
+  if (open && !el.innerHTML) el.innerHTML = tableHtml(S.byId[id]);
+  el.classList.toggle('open', open);
+  const b = byId('card-' + id) && byId('card-' + id).querySelector('[data-table]');
+  if (b) { b.textContent = open ? '표 닫기' : '표 보기'; b.setAttribute('aria-expanded', String(open)); }
+}
+
+/* ───────── 인사이트 ───────── */
+function loadingHtml(started) {
+  return '<div class="loading"><div class="loading-top"><div class="spinner"></div><span>Claude가 표를 읽고 분석하는 중… <span data-elapsed="' + started + '">0</span>초</span></div>' +
+    '<div class="sk" style="width:72%"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:86%"></div><div class="sk" style="width:60%"></div></div>';
+}
+setInterval(function () {
+  document.querySelectorAll('[data-elapsed]').forEach(function (el) {
+    el.textContent = Math.floor((Date.now() - Number(el.getAttribute('data-elapsed'))) / 1000);
+  });
+}, 500);
+
+function insightHtml(res, target) {
+  const ins = res.insight || {};
+  const titleOf = function (id) { return S.byId[id] ? S.byId[id].title : id; };
+  const u = res.usage || {};
+  const meta = [
+    res.model ? '모델 ' + res.model : '',
+    res.cached ? '저장된 답(같은 질문·같은 데이터)' : (res.elapsedSec != null ? res.elapsedSec + '초' : ''),
+    u.input_tokens != null ? '입력 ' + fmt((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), 0) + ' 토큰' : '',
+    u.output_tokens != null ? '출력 ' + fmt(u.output_tokens, 0) + ' 토큰' : '',
+    res.fallbackUsed ? '대체 모델이 답함' : '',
+    res.createdAt ? res.createdAt : '',
+  ].filter(String);
+  return '<div class="ins-card">' +
+    '<div class="ins-kicker">✦ AI 인사이트 · ' + esc(res.question || '') + '</div>' +
+    '<h4 class="ins-headline">' + esc(ins.headline) + '</h4><p class="ins-summary">' + esc(ins.summary) + '</p>' +
+    '<div class="ins-h">발견</div><ol class="findings">' + (ins.findings || []).map(function (f) {
+      return '<li class="finding"><div><h4>' + esc(f.title) + (f.dataset ? '<span class="ds-tag">' + esc(titleOf(f.dataset)) + '</span>' : '') +
+        '</h4><p>' + esc(f.detail) + '</p>' + (f.evidence ? '<span class="evidence">근거 · ' + esc(f.evidence) + '</span>' : '') + '</div></li>';
+    }).join('') + '</ol>' +
+    ((ins.cautions || []).length ? '<div class="ins-h">해석 주의</div><ul class="cautions">' + ins.cautions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+    ((ins.next_questions || []).length ? '<div class="ins-h">더 물어볼 것</div><div class="nextq">' + ins.next_questions.map(function (q) {
+      return '<button class="chip" type="button" data-follow="' + esc(target) + '" data-q="' + esc(q) + '">' + esc(q) + ' →</button>';
+    }).join('') + '</div>' : '') +
+    '<div class="ins-meta">' + meta.map(esc).join('<span aria-hidden="true">·</span>') + '</div></div>';
+}
+
+const busy = {}; // 카드(또는 전체 질문)마다 한 번에 한 요청만
+let reqSeq = 0;
+function ask(target, question) {
+  if (S.status && !S.status.hasKey) {
+    toast('스크립트 속성에 Anthropic API 키가 없습니다 (ANTHROPIC_API_KEY).');
+    return;
+  }
+  if (busy[target]) { toast('이전 질문을 분석하는 중입니다. 끝난 뒤 다시 눌러 주세요.'); return; }
+  const box = byId('ins-' + target);
+  const btn = target === 'all' ? byId('askBtn') : byId('card-' + target).querySelector('[data-insight]');
+  const token = String(++reqSeq);
+  busy[target] = true;
+  box.dataset.req = token;
+  box.classList.add('open');
+  box.innerHTML = loadingHtml(Date.now());
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (btn) btn.disabled = true;
+  const req = target === 'all' ? { scope: 'all', question: question } : { scope: 'dataset', datasetId: target, question: question };
+  run('generateInsight', req).then(function (res) {
+    if (box.dataset.req === token) box.innerHTML = insightHtml(res, target);
+  }).catch(function (e) {
+    if (box.dataset.req === token) box.innerHTML = '<div class="ins-error"><b>인사이트를 만들지 못했습니다.</b><br>' + esc(e && e.message ? e.message : e) + '</div>';
+  }).then(function () { busy[target] = false; if (btn) btn.disabled = false; });
+}
+
+/* ───────── 이벤트 ───────── */
+function bindMain() {
+  const input = $('#askInput');
+  $('#askBtn').addEventListener('click', function () {
+    ask('all', input.value.trim());
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#askBtn').click(); }
+  });
+  $('#askChips').addEventListener('click', function (e) {
+    const c = e.target.closest('.chip'); if (!c) return;
+    if (busy.all) { toast('이전 질문을 분석하는 중입니다. 끝난 뒤 다시 눌러 주세요.'); return; }
+    input.value = c.textContent; ask('all', c.textContent);
+  });
+  $('#main').addEventListener('change', function (e) {
+    const s = e.target.closest('select[data-ds]'); if (!s) return;
+    S.ctrl[s.dataset.ds][s.dataset.key] = s.value;
+    drawCard(S.byId[s.dataset.ds]);
+  });
+  $('#main').addEventListener('click', function (e) {
+    const t = e.target.closest('[data-table]');
+    if (t) { toggleTable(t.dataset.table); return; }
+    const i = e.target.closest('[data-insight]');
+    if (i) { ask(i.dataset.insight, ''); return; }
+    const f = e.target.closest('[data-follow]');
+    if (f) {
+      if (f.dataset.follow === 'all') input.value = f.dataset.q;
+      ask(f.dataset.follow, f.dataset.q);
+    }
+  });
+}
+
+function observeNav() {
+  const links = Array.prototype.slice.call(document.querySelectorAll('.nav a[data-sec]'));
+  // <base target="_top"> 때문에 #링크가 바깥 창을 이동시키지 않도록, 페이지 안에서 스크롤한다.
+  $('#nav').addEventListener('click', function (e) {
+    const a = e.target.closest('a[data-sec]'); if (!a) return;
+    e.preventDefault();
+    const el = byId(a.dataset.sec);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.toggle('active', a.dataset.sec === en.target.id); });
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  links.forEach(function (a) { const el = document.getElementById(a.dataset.sec); if (el) io.observe(el); });
+}
+
+$('#themeBtn').addEventListener('click', function () {
+  S.theme = S.theme === 'dark' ? 'light' : 'dark';
+  store.set('hc-theme', S.theme);
+  applyTheme(); chartDefaults();
+  if (S.data) S.data.datasets.forEach(drawCard);
+});
+
+/* ───────── 시작 ───────── */
+function showSetup(url) {
+  $('#main').innerHTML = '<div class="notice"><h2>데이터 탭이 아직 없습니다</h2>' +
+    '<p>Apps Script 편집기에서 함수 목록의 <code>setup</code>을 골라 한 번 실행하세요. 실습 결과 공개 통계 표가 ' +
+    '<a href="' + esc(url) + '" target="_blank" rel="noopener">appsscripts_test</a>에 탭으로 만들어집니다. 그다음 이 페이지를 새로 고칩니다.</p></div>';
+}
+function boot() {
+  applyTheme(); chartDefaults();
+  Promise.all([run('getAppStatus'), run('getDashboardData')]).then(function (r) {
+    S.status = r[0]; S.data = r[1];
+    $('#sheetLink').href = S.status.spreadsheetUrl;
+    $('#keyDot').className = 'dot ' + (S.status.hasKey ? 'ok' : 'bad');
+    $('#keyText').textContent = S.status.hasKey ? 'Claude 연결됨 · ' + S.status.model : 'API 키 없음(스크립트 속성)';
+    if (S.data.needsSetup) { showSetup(S.status.spreadsheetUrl); return; }
+    S.data.datasets.forEach(function (d) { S.byId[d.id] = d; });
+    renderAll();
+  }).catch(function (e) {
+    $('#main').innerHTML = '<div class="notice"><h2>불러오지 못했습니다</h2><p>' + esc(e && e.message ? e.message : e) + '</p></div>';
+  });
+}
+boot();
+</script>
+</body>
+</html>
