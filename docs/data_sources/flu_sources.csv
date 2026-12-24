@@ -1,0 +1,9 @@
+번호,신호,자료,주기,경보에 쓰나,웹앱 반영,한계,주소
+1,바이러스 검출률,FluON 의원급(K-RISS)·검사기관(LAB) 검출률,주(목요일),예 — 발령 기준,주별 표,LAB은 2023-2024절기 중간부터,https://fluon-web-ui-revision-v52-final-dat.vercel.app/
+2,ILI 의사환자 분율,감염병포털 표본감시 인플루엔자 · FluON,주(목요일),예 — 발령 기준,주별 표,2026-2027절기부터 감시 의원 300→800곳,https://dportal.kdca.go.kr/pot/is/st/influ.do
+3,중증도 SARI 입원,감염병포털 SARI(전체·인플루엔자),주,보조 — 중증도,주별 표,표본 42개 의료기관의 환자 수,https://dportal.kdca.go.kr/pot/is/st/sari.do
+3-1,ARI 입원(인플루엔자·코로나19),감염병포털 ARI 병원체별,주,보조 — 입원 부담,주별 표,표본 223개 의료기관 · 코로나19는 2024년부터,https://dportal.kdca.go.kr/pot/is/st/ari.do
+4,주간 종합 K-SenS,감염병 표본감시 주간소식지 PDF,주(목요일),확인용,50주차 값과 대조,PDF라 자동 수집하지 않음,https://dportal.kdca.go.kr/pot/bbs/BD_selectBbsList.do?q_bbsSn=1011
+5,하수 감시 KOWAS,하수 기반 감염병 감시 주간 분석보고 PDF,주,보조 — 지역 추이,전국·시도 표,숫자표 없음(그래프 판독) · 3주 이동평균 · 지역 간 비교 불가,https://dportal.kdca.go.kr/pot/bbs/BD_selectBbsList.do?q_bbsSn=1010&q_clsfNo=4
+6,응급실 내원 NEDIS,FluON 응급실 인플루엔자 환자 수,주(목요일),보조 — 응급 부담,주별 표,2018-2019절기부터,https://fluon-web-ui-revision-v52-final-dat.vercel.app/emergency/seasonal
+7,항바이러스제 처방,HIRA 의약품 통계(ATC 4단계 · 시군구),월 · 공개까지 수개월,아니오 — 사후 검증,미반영(값 없음),2026-12-22 접속이 막혀 받지 못함 · 웹에서 직접 조회 필요,https://opendata.hira.or.kr/op/opc/olapAtc4InfoTab1.do
