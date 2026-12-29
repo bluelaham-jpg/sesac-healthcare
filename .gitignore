@@ -31,3 +31,5 @@ data/processed/day13_visits_clean.parquet
 days/day13/clean_bug.tmp
 days/day14/.quality_new.py
 data/raw/
+data/synthetic/knhanes/hn25_synth.csv
+days/day21/original/plan_check_last.tmp
