@@ -33,3 +33,5 @@ days/day14/.quality_new.py
 data/raw/
 data/synthetic/knhanes/hn25_synth.csv
 days/day21/original/plan_check_last.tmp
+data/synthetic/knhanes/hn2*_syn.*
+data/processed/knhanes_adult.parquet
